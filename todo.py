@@ -23,6 +23,18 @@ def add(text):
     save(items)
 
 
+def complete(index):
+    items = load()
+    items[index]["done"] = True
+    save(items)
+
+
+def delete(index):
+    items = load()
+    items.pop(index)
+    save(items)
+
+
 def list_items():
     items = load()
     for i, item in enumerate(items):
@@ -30,10 +42,21 @@ def list_items():
         print(f"[{mark}] {i}: {item['text']}")
 
 
-if __name__ == "__main__":
+def main():
     if len(sys.argv) < 2:
         list_items()
-    elif sys.argv[1] == "add":
+        return
+
+    cmd = sys.argv[1]
+    if cmd == "add":
         add(" ".join(sys.argv[2:]))
+    elif cmd == "done":
+        complete(int(sys.argv[2]))
+    elif cmd == "rm":
+        delete(int(sys.argv[2]))
     else:
         list_items()
+
+
+if __name__ == "__main__":
+    main()
