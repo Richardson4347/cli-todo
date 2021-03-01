@@ -1,4 +1,4 @@
-import sys
+import argparse
 import json
 
 TODO_FILE = "todos.json"
@@ -37,23 +37,41 @@ def delete(index):
 
 def list_items():
     items = load()
+    if not items:
+        print("No todos yet.")
+        return
     for i, item in enumerate(items):
         mark = "x" if item["done"] else " "
         print(f"[{mark}] {i}: {item['text']}")
 
 
-def main():
-    if len(sys.argv) < 2:
-        list_items()
-        return
+def build_parser():
+    parser = argparse.ArgumentParser(description="A tiny todo list CLI")
+    sub = parser.add_subparsers(dest="command")
 
-    cmd = sys.argv[1]
-    if cmd == "add":
-        add(" ".join(sys.argv[2:]))
-    elif cmd == "done":
-        complete(int(sys.argv[2]))
-    elif cmd == "rm":
-        delete(int(sys.argv[2]))
+    add_p = sub.add_parser("add", help="add a todo")
+    add_p.add_argument("text", nargs="+")
+
+    done_p = sub.add_parser("done", help="mark a todo as done")
+    done_p.add_argument("index", type=int)
+
+    rm_p = sub.add_parser("rm", help="remove a todo")
+    rm_p.add_argument("index", type=int)
+
+    sub.add_parser("list", help="list todos")
+    return parser
+
+
+def main():
+    parser = build_parser()
+    args = parser.parse_args()
+
+    if args.command == "add":
+        add(" ".join(args.text))
+    elif args.command == "done":
+        complete(args.index)
+    elif args.command == "rm":
+        delete(args.index)
     else:
         list_items()
 
