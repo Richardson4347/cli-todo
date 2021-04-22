@@ -17,9 +17,9 @@ def save(items):
         json.dump(items, f, indent=2)
 
 
-def add(text):
+def add(text, priority="normal"):
     items = load()
-    items.append({"text": text, "done": False})
+    items.append({"text": text, "done": False, "priority": priority})
     save(items)
 
 
@@ -40,9 +40,11 @@ def list_items():
     if not items:
         print("No todos yet.")
         return
-    for i, item in enumerate(items):
+    order = {"high": 0, "normal": 1, "low": 2}
+    for i, item in sorted(enumerate(items), key=lambda p: order.get(p[1].get("priority", "normal"), 1)):
         mark = "x" if item["done"] else " "
-        print(f"[{mark}] {i}: {item['text']}")
+        prio = item.get("priority", "normal")
+        print(f"[{mark}] {i}: ({prio}) {item['text']}")
 
 
 def build_parser():
@@ -51,6 +53,7 @@ def build_parser():
 
     add_p = sub.add_parser("add", help="add a todo")
     add_p.add_argument("text", nargs="+")
+    add_p.add_argument("--priority", choices=["high", "normal", "low"], default="normal")
 
     done_p = sub.add_parser("done", help="mark a todo as done")
     done_p.add_argument("index", type=int)
@@ -67,7 +70,7 @@ def main():
     args = parser.parse_args()
 
     if args.command == "add":
-        add(" ".join(args.text))
+        add(" ".join(args.text), priority=args.priority)
     elif args.command == "done":
         complete(args.index)
     elif args.command == "rm":
