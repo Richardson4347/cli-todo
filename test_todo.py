@@ -35,6 +35,14 @@ class TodoTests(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["text"], "b")
 
+    def test_complete_out_of_range_does_not_raise(self):
+        todo.add("a")
+        todo.complete(5)  # should print a message, not raise
+
+    def test_delete_out_of_range_does_not_raise(self):
+        todo.add("a")
+        todo.delete(5)  # should print a message, not raise
+
 
 if __name__ == "__main__":
     unittest.main()

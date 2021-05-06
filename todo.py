@@ -25,12 +25,18 @@ def add(text, priority="normal"):
 
 def complete(index):
     items = load()
+    if not 0 <= index < len(items):
+        print(f"No todo at index {index}")
+        return
     items[index]["done"] = True
     save(items)
 
 
 def delete(index):
     items = load()
+    if not 0 <= index < len(items):
+        print(f"No todo at index {index}")
+        return
     items.pop(index)
     save(items)
 
