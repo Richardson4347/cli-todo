@@ -23,6 +23,15 @@ def add(text, priority="normal"):
     save(items)
 
 
+def edit(index, text):
+    items = load()
+    if not 0 <= index < len(items):
+        print(f"No todo at index {index}")
+        return
+    items[index]["text"] = text
+    save(items)
+
+
 def complete(index):
     items = load()
     if not 0 <= index < len(items):
@@ -61,6 +70,10 @@ def build_parser():
     add_p.add_argument("text", nargs="+")
     add_p.add_argument("--priority", choices=["high", "normal", "low"], default="normal")
 
+    edit_p = sub.add_parser("edit", help="edit a todo's text")
+    edit_p.add_argument("index", type=int)
+    edit_p.add_argument("text", nargs="+")
+
     done_p = sub.add_parser("done", help="mark a todo as done")
     done_p.add_argument("index", type=int)
 
@@ -77,6 +90,8 @@ def main():
 
     if args.command == "add":
         add(" ".join(args.text), priority=args.priority)
+    elif args.command == "edit":
+        edit(args.index, " ".join(args.text))
     elif args.command == "done":
         complete(args.index)
     elif args.command == "rm":
